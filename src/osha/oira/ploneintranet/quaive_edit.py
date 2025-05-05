@@ -6,10 +6,15 @@ from osha.oira.content.browser.risk import EditForm as RiskEditForm
 from osha.oira.content.browser.sector import EditForm as SectorEditForm
 from osha.oira.content.browser.solution import EditForm as SolutionEditForm
 from osha.oira.content.browser.survey import EditForm as SurveyEditForm
+from osha.oira.ploneintranet.interfaces import IQuaiveForm
 from osha.oira.ploneintranet.quaive_mixin import QuaiveEditFormMixin
+from osha.oira.ploneintranet.z3cform.widgets import RelatedImagesWidget
 from plone.dexterity.browser.edit import DefaultEditForm
 from z3c.form.field import Field
 from zope import schema
+from zope.interface import alsoProvides
+
+GALLERY_FIELD = "IRelatedImagesBehavior.related_images"
 
 
 class CountryQuaiveEditForm(QuaiveEditFormMixin, CountryEditForm):
@@ -30,6 +35,24 @@ class TrainingQuestionQuaiveEditForm(QuaiveEditFormMixin, DefaultEditForm):
 
 class RiskQuaiveEditForm(QuaiveEditFormMixin, RiskEditForm):
     """Custom edit form designed to be embedded in Quaive"""
+
+    def update_gallery_widget(self) -> RelatedImagesWidget:
+        """Build the gallery widget used to render an Image Bank upload response.
+
+        Run only widget setup so the upload can read the submitted gallery
+        draft independently of the risk form's Save and Cancel actions.
+        """
+        # The fieldset reads its widget settings from the parent form.
+        self.updateFields()
+        self.updateWidgets()
+
+        factory = next(group for group in self.groups if GALLERY_FIELD in group.fields)
+        group = factory(self.context, self.request, self)
+
+        # Select the Quaive template before the fieldset builds its widgets.
+        alsoProvides(group, IQuaiveForm)
+        group.update()
+        return group.widgets[GALLERY_FIELD]
 
 
 class SectorQuaiveEditForm(QuaiveEditFormMixin, SectorEditForm):

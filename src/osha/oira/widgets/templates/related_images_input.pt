@@ -1,0 +1,45 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+      xmlns:tal="http://xml.zope.org/namespaces/tal"
+      tal:define="
+        preview nocall:view/context/@@gallery-image-preview;
+      "
+      tal:omit-tag=""
+      i18n:domain="euphorie"
+>
+  <input name="${view/name}-gallery-uids"
+         type="hidden"
+         value="${view/gallery_uids}"
+  />
+
+  <fieldset tal:repeat="subwidget view/widgets">
+    <tal:preview replace="structure python: preview(entry=subwidget.gallery_entry)" />
+
+    <input name="${subwidget/name}-empty-marker"
+           type="hidden"
+           value="${subwidget/gallery_entry/uid}"
+    />
+    <label tal:define="
+             image python: subwidget.widgets['image'];
+           ">
+      <tal:label i18n:translate="">Replace image</tal:label>
+      <input class="${image/klass}"
+             id="${image/id}"
+             accept="${image/accept}"
+             name="${image/name}"
+             type="file"
+      />
+    </label>
+    <tal:caption replace="structure python: subwidget.widgets['caption'].render()" />
+    <label>
+      <input name="${subwidget/name}-remove"
+             type="checkbox"
+             value="1"
+      />
+      <tal:label i18n:translate="">Remove image</tal:label>
+    </label>
+  </fieldset>
+
+  <!--! z3c.form uses this counter to distinguish an empty gallery from an omitted field. -->
+  <input tal:replace="structure view/counterMarker" />
+</html>

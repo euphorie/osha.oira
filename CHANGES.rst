@@ -8,6 +8,21 @@ Changelog
 
 .. towncrier release notes start
 
+15.1.3 (2026-11-30)
+-------------------
+
+Bug fixes:
+
+
+- Load Matomo tracking dimensions only on opt-in and fall back to template
+  values on non-JSON responses.
+  @thet
+- Point to the correct changelog file for releases.
+
+  Releases on pypi referenced the wrong, historical changelog file.
+  Now it's using the current.
+
+
 15.1.2 (2026-11-30)
 -------------------
 

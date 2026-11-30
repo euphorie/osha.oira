@@ -2,7 +2,7 @@ from setuptools import setup
 
 import monkeypatch_setup  # noqa: F401
 
-version = "15.1.3.dev0"
+version = "15.1.3"
 
 setup(
     name="osha.oira",

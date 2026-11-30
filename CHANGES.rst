@@ -1,3 +1,16 @@
+15.1.2 (2026-11-30)
+-------------------
+
+Bug fixes:
+
+
+- Matomo: Avoid a JSON parse error with empty responses from @@piwikvars.json. @thet (#5293)
+- Remove obsolete module and risk behavior registrations from new and existing sites.
+  @ale-rt
+- Remove some deprecation warnings.
+  @ale-rt
+
+
 15.1.1 (2026-11-25)
 -------------------
 

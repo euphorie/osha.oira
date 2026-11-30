@@ -38,6 +38,14 @@ class TestMatomoIntegration(OiRAFunctionalTestCase):
             webstats_js,
         )
 
+    def test_get_webstats_js_opts_in_to_piwikvars(self):
+        """The Plone client opts in to loading `@@piwikvars.json`."""
+        self.set_webstats_js(None)
+        script_tag = re.search(
+            r"<script[^>]*matomo-integration\.js[^>]*>", self.get_webstats_js()
+        ).group(0)
+        self.assertIn('data-piwikvars="true"', script_tag)
+
     def test_get_webstats_js_keeps_registry_value(self):
         self.set_webstats_js("<script>/* custom */</script>")
         webstats_js = self.get_webstats_js()

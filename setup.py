@@ -1,7 +1,6 @@
 from setuptools import setup
 
 import monkeypatch_setup  # noqa: F401
-import os
 
 version = "15.1.3.dev0"
 
@@ -9,9 +8,7 @@ setup(
     name="osha.oira",
     version=version,
     description="Euphorie customisations for OSHA-OiRA site.",
-    long_description=open("README.rst").read()
-    + "\n"
-    + open(os.path.join("docs", "changes.rst")).read(),
+    long_description=open("README.rst").read() + "\n" + open("CHANGES.rst").read(),
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Environment :: Web Environment",

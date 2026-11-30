@@ -8,6 +8,13 @@
 var _paq = (window._paq = window._paq || []);
 
 (async function () {
+  // Only load the tracking dimensions from `@@piwikvars.json` if the including
+  // page opts in via `data-piwikvars="true"` on the script tag. The Plone
+  // client does so; static pages do not, as they have no such view.
+  // NOTE: `document.currentScript` is only available during the synchronous
+  // execution of the script, so it must be read before the first `await`.
+  const load_piwikvars = document.currentScript?.dataset.piwikvars === "true";
+
   const tracking_url_map = {
     // hostname : site id
     // production
@@ -152,6 +159,18 @@ var _paq = (window._paq = window._paq || []);
         throw new Error("HTTP " + response.status);
       }
 
+      // Do not try to parse anything else than JSON, e.g. when the request
+      // was redirected to a HTML page.
+      const content_type = response.headers.get("Content-Type") || "";
+      if (!content_type.includes("application/json")) {
+        console.debug(
+          "Matomo: Unexpected @@piwikvars.json response - ignoring.",
+          response.url,
+          content_type,
+        );
+        return null;
+      }
+
       // Get the response and parse as JSON, but first check, if the response is
       // empty.
       const body = await response.text();
@@ -201,7 +220,10 @@ var _paq = (window._paq = window._paq || []);
     last_tracked_url = url;
 
     // Start the request now, so that it refers to the captured page.
-    const dimensions_request = load_tracking_dimensions();
+    // Without opt-in, the template fallback values are used.
+    const dimensions_request = load_piwikvars
+      ? load_tracking_dimensions()
+      : Promise.resolve(null);
 
     // Wait for previous page views to be tracked before tracking this one.
     tracking_chain = tracking_chain

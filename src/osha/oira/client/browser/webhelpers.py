@@ -87,4 +87,7 @@ class OSHAWebHelpers(WebHelpers):
             f"{self.portal_url}/{_matomo_unique_key()}"
             "/++resource++osha.oira.client/matomo-integration.js"
         )
-        return webstats_js + f'\n<script async src="{src}"></script>\n'
+        return (
+            webstats_js
+            + f'\n<script async src="{src}" data-piwikvars="true"></script>\n'
+        )

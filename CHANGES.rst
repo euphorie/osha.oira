@@ -8,6 +8,15 @@ Changelog
 
 .. towncrier release notes start
 
+15.1.4 (2026-12-01)
+-------------------
+
+Bug fixes:
+
+
+- Keep the selected revision when choosing an existing OiRA Tool as the source for a new tool. (#5573)
+
+
 15.1.3 (2026-11-30)
 -------------------
 

@@ -71,7 +71,8 @@
             <fieldset class="group pat-checklist"
                       tal:define="
                         default_survey_id python:group['surveys'][0]['id'];
-                        value python:request.form.get('survey.local', default_survey_id);
+                        name string:survey.local.${group/id};
+                        value python:request.form.get(name, default_survey_id);
                       "
                       tal:condition="python: request.get('source') == 'local' and request.get('surveygroup.local', default_surveygroup_id) == group['id']"
             >
@@ -80,8 +81,8 @@
               <label class="label-fragment-title"
                      tal:repeat="survey group/surveys"
               >
-                <input checked="${python:'checked' if repeat.survey.start else None}"
-                       name="survey.local.${group/id}"
+                <input checked="${python:'checked' if value == survey['id'] else None}"
+                       name="${name}"
                        type="radio"
                        value="${survey/id}"
                 />${survey/title}
@@ -164,7 +165,7 @@
           <label class="label-fragment-title"
                  tal:repeat="survey group/surveys"
           >
-            <input checked="${python:'checked' if repeat.survey.start else None}"
+            <input checked="${python:'checked' if value == survey['id'] else None}"
                    name="${name}"
                    type="radio"
                    value="${survey/id}"

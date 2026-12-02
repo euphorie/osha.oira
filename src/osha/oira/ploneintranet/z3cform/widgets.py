@@ -84,7 +84,7 @@ class RelatedImagesWidget(MultiWidget):
     ) -> tuple[dict[int, ObjectWidgetValue], dict[str, ImageWithCaption]]:
         """Match submitted row numbers to stored entries and return unused entries."""
         form = getattr(self.form, "parentForm", self.form)
-        quaive = IQuaiveForm.providedBy(form)
+        is_quaive = IQuaiveForm.providedBy(form)
         gallery = self.context.related_images or []
         unmatched = {entry.uid: entry for entry in gallery}
         rows: dict[int, ObjectWidgetValue] = {}
@@ -107,7 +107,7 @@ class RelatedImagesWidget(MultiWidget):
             # z3c.form applies changes to originalValue during conversion.
             # A copy keeps those edits out of the stored gallery until Save.
             value.originalValue = copy(entry)
-            if quaive or value.get("image", NO_VALUE) is NO_VALUE:
+            if is_quaive or value.get("image", NO_VALUE) is NO_VALUE:
                 value.pop("image", None)
             else:
                 # A file uploaded in OiRA replaces the linked Image Bank copy.

@@ -1,5 +1,6 @@
 from euphorie.content.browser.module import ModuleView
 from euphorie.content.browser.risk import RiskView
+from euphorie.content.risk import Risk
 from euphorie.content.solution import ISolution
 from euphorie.content.survey import get_tool_type
 from euphorie.content.utils import IToolTypesInfo
@@ -9,9 +10,11 @@ from osha.oira.utils import is_image_small
 from plone import api
 from plone.memoize.view import memoize
 from plone.memoize.view import memoize_contextless
+from plone.namedfile.scaling import ImageScaling
 from plone.supermodel.model import SchemaClass
 from Products.CMFCore.permissions import AddPortalContent
 from Products.Five import BrowserView
+from typing import TypedDict
 from zope.component import getUtility
 from zope.interface import providedBy
 
@@ -106,7 +109,19 @@ class BaseQuaiveView(BrowserView):
         )
 
 
+class ImageScaleAndCaption(TypedDict):
+    """Image URL and optional caption consumed by the Quaive risk template."""
+
+    url: str
+    caption: str | None
+
+
 class QuaiveRiskView(RiskView):
+
+    image_scale_options: dict[str, str | bool] = {
+        "scale": "training",
+        "pre": True,
+    }
 
     @property
     def tool_type(self):
@@ -142,6 +157,54 @@ class QuaiveRiskView(RiskView):
             for solution in self.my_context.values()
             if ISolution.providedBy(solution)
         ]
+
+    def get_scale_url(self, context: Risk, image_field: str) -> str:
+        """Return the training-size image URL for a legacy risk field."""
+        images_view: ImageScaling = api.content.get_view(
+            name="images", context=context, request=self.request
+        )
+        return images_view.scale(image_field, **self.image_scale_options).url
+
+    @property
+    def legacy_information_scales_and_captions(self) -> list[ImageScaleAndCaption]:
+        """Collect illustrations from the risk's original image and caption fields."""
+        legacy_fields = [
+            ("image", "image_caption"),
+            ("image2", "caption2"),
+            ("image3", "caption3"),
+            ("image4", "caption4"),
+        ]
+
+        scales_and_captions: list[ImageScaleAndCaption] = []
+        for image_field, caption_field in legacy_fields:
+            if not getattr(self.context, image_field, None):
+                continue
+
+            caption = getattr(self.context, caption_field, None)
+            scales_and_captions.append(
+                {
+                    "url": self.get_scale_url(self.context, image_field),
+                    "caption": caption or None,
+                }
+            )
+
+        return scales_and_captions
+
+    @property
+    def information_scales_and_captions(self) -> list[ImageScaleAndCaption]:
+        """Show legacy illustrations first, followed by the ordered gallery."""
+        scales_and_captions = list(self.legacy_information_scales_and_captions)
+
+        # The gallery uses versioned URLs so replacements refresh in Quaive.
+        related_images = getattr(self.context, "related_images", None) or []
+        for entry in related_images:
+            preview_url = entry.image_preview_url
+            if not preview_url:
+                continue
+            url = f"{self.context.absolute_url()}/{preview_url}"
+            scales_and_captions.append({"url": url, "caption": entry.caption or None})
+
+        return scales_and_captions
 
 
 class QuaiveModuleView(ModuleView):

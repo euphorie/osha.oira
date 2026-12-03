@@ -1,0 +1,17 @@
+<div xmlns:tal="http://xml.zope.org/namespaces/tal"
+     id="gallery-image-preview-${entry/uid}"
+     tal:define="
+       entry options/entry | nothing;
+     "
+     tal:condition="entry"
+>
+  <img class="thumbnail"
+       alt=""
+       loading="lazy"
+       src="${context/absolute_url}/${preview_url}"
+       tal:define="
+         preview_url entry/image_preview_url;
+       "
+       tal:condition="preview_url"
+  />
+</div>

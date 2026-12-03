@@ -314,4 +314,31 @@
       layer="osha.oira.interfaces.IOSHAContentSkinLayer"
       />
 
+  <!--
+      Image gallery helper views
+  -->
+  <browser:page
+      name="quaive-store-gallery-image"
+      for="euphorie.content.risk.IRisk"
+      class=".image_bank.StoreGalleryImage"
+      permission="cmf.ModifyPortalContent"
+      layer="osha.oira.interfaces.IOSHAContentSkinLayer"
+      />
+
+  <browser:page
+      name="gallery-image-preview"
+      for="euphorie.content.risk.IRisk"
+      template="templates/gallery-image-preview.pt"
+      permission="cmf.ModifyPortalContent"
+      layer="osha.oira.interfaces.IOSHAContentSkinLayer"
+      />
+
+  <browser:page
+      name="gallery-image"
+      for="euphorie.content.risk.IRisk"
+      class=".image_bank.GalleryImage"
+      permission="zope2.View"
+      layer="osha.oira.interfaces.IOSHAContentSkinLayer"
+      />
+
 </configure>

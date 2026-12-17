@@ -4,7 +4,7 @@
 // production.
 // Reports to a Matomo 3 + 5 server until the old one is retired.
 //
-// Version 2.0
+// Version 2.1
 var _paq = (window._paq = window._paq || []);
 
 (async function () {
@@ -29,7 +29,7 @@ var _paq = (window._paq = window._paq || []);
     localhost: "11",
   };
 
-  const tracking_url_map_matomo5 = {
+  const tracking_url_map_matomo3 = {
     // hostname : site id
     // production
     "oira.osha.europa.eu": "9",
@@ -44,7 +44,7 @@ var _paq = (window._paq = window._paq || []);
   };
 
   const site_id = tracking_url_map[window.location.hostname];
-  const site_id_matomo5 = tracking_url_map_matomo5[window.location.hostname];
+  const site_id_matomo3 = tracking_url_map_matomo3[window.location.hostname];
 
   if (!site_id) {
     // unconfigured URL. ignore and return.
@@ -55,11 +55,11 @@ var _paq = (window._paq = window._paq || []);
 
   const is_development = window.location.hostname === "localhost";
 
-  const tracking_script_url = "https://piwik.osha.europa.eu/piwik/matomo.js";
+  const tracking_script_url = "https://webstats.osha.europa.eu/matomo.js";
 
-  const tracking_endpoint_url = "https://piwik.osha.europa.eu/piwik/matomo.php";
-  const tracking_endpoint_url_matomo5 =
-    "https://webstats.osha.europa.eu/matomo.php";
+  const tracking_endpoint_url = "https://webstats.osha.europa.eu/matomo.php";
+  const tracking_endpoint_url_matomo3 =
+    "https://piwik.osha.europa.eu/piwik/matomo.php";
   const tracking_endpoint_url_development =
     "http://localhost:8080/Plone/piwikmock.php";
 
@@ -294,7 +294,7 @@ var _paq = (window._paq = window._paq || []);
       _paq.push(["setSiteId", site_id]);
 
       // Matomo 5 testing tracker
-      _paq.push(["addTracker", tracking_endpoint_url_matomo5, site_id_matomo5]);
+      _paq.push(["addTracker", tracking_endpoint_url_matomo3, site_id_matomo3]);
     }
 
     // Link tracking is handled below so that dynamically injected links
